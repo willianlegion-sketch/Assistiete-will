@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assistente - Will Moto Entregas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 420px;
+            height: 100vh;
+            max-height: 750px;
+            background: #efeae2;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        @media (min-width: 421px) {
+            .chat-container {
+                border-radius: 16px;
+                border: 6px solid #333;
+            }
+        }
+
+        /* Cabeçalho do Chat */
+        .chat-header {
+            background-color: #075e54;
+            color: white;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chat-header i {
+            font-size: 1.8rem;
+        }
+
+        .chat-header h2 {
+            font-size: 1rem;
+        }
+
+        .chat-header p {
+            font-size: 0.75rem;
+            color: #d1d7db;
+        }
+
+        /* Corpo do Chat (Mensagens) */
+        .chat-body {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .bot-message {
+            background-color: white;
+            align-self: flex-start;
+            border-top-left-radius: 0;
+            color: #111;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .user-message {
+            background-color: #dcf8c6;
+            align-self: flex-end;
+            border-top-right-radius: 0;
+            color: #111;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        /* Rodapé / Input */
+        .chat-footer {
+            background-color: #f0f0f0;
+            padding: 10px 15px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .chat-footer input {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 24px;
+            outline: none;
+            font-size: 0.9rem;
+            background: white;
+        }
+
+        .chat-footer button {
+            background-color: #075e54;
+            color: white;
+            border: none;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1rem;
+            transition: background 0.2s;
+        }
+
+        .chat-footer button:hover {
+            background-color: #128c7e;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="chat-container">
+        <!-- Cabeçalho -->
+        <div class="chat-header">
+            <i class="fa-brands fa-whatsapp"></i>
+            <div>
+                <h2>Will Moto Entregas</h2>
+                <p>Assistente Virtual Online</p>
+            </div>
+        </div>
+
+        <!-- Mensagens -->
+        <div class="chat-body" id="chatBody">
+            <!-- Mensagem inicial do bot -->
+            <div class="message bot-message">
+                Olá! 👋 Bem-vindo à <strong>Will Moto Entregas</strong>. Para começarmos, qual é o seu nome?
+            </div>
+        </div>
+
+        <!-- Caixa de Entrada -->
+        <div class="chat-footer">
+            <input type="text" id="userInput" placeholder="Digite sua resposta..." autofocus>
+            <button onclick="handleUserResponse()"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <script>
+        let step = 1;
+        const clientData = {
+            nome: "",
+            retirada: "",
+            entrega: "",
+            detalhes: ""
+        };
+
+        const chatBody = document.getElementById('chatBody');
+        const userInput = document.getElementById('userInput');
+
+        // Permitir enviar com a tecla Enter
+        userInput.addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                handleUserResponse();
+            }
+        });
+
+        function appendMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message');
+            messageDiv.classList.add(sender === 'bot' ? 'bot-message' : 'user-message');
+            messageDiv.innerHTML = text;
+            chatBody.appendChild(messageDiv);
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }
+
+        function handleUserResponse() {
+            const text = userInput.value.trim();
+            if (text === "") return;
+
+            // Mostra a resposta do usuário
+            appendMessage(text, 'user');
+            userInput.value = "";
+
+            // Lógica do Assistente (Passo a passo)
+            setTimeout(() => {
+                if (step === 1) {
+                    clientData.nome = text;
+                    appendMessage(`Prazer, <strong>${clientData.nome}</strong>! Qual é o <strong>endereço de retirada</strong> do pedido (Local e Bairro)?`, 'bot');
+                    step = 2;
+                } else if (step === 2) {
+                    clientData.retirada = text;
+                    appendMessage(`Perfeito. E qual é o <strong>endereço de entrega</strong>?`, 'bot');
+                    step = 3;
+                } else if (step === 3) {
+                    clientData.entrega = text;
+                    appendMessage(`Anotado! Tem alguma observação ou o que vai ser levado? (Ex: lanche, documento, remédio)`, 'bot');
+                    step = 4;
+                } else if (step === 4) {
+                    clientData.detalhes = text;
+                    appendMessage(`Tudo pronto, ${clientData.nome}! Vou te redirecionar para o meu WhatsApp com o pedido formatado para fechar a corrida. 🚀`, 'bot');
+                    
+                    // Monta o link do WhatsApp com os dados recolhidos
+                    setTimeout(() => {
+                        const mensagemFinal = encodeURIComponent(
+                            `*Olá, meu nome é ${clientData.nome}!*\n\n` +
+                            `📦 *Retirada:* ${clientData.retirada}\n` +
+                            `🏁 *Entrega:* ${clientData.entrega}\n` +
+                            `📝 *Detalhes:* ${clientData.detalhes}`
+                        );
+                        
+                        // Seu número configurado
+                        window.location.href = `https://wa.me/5527996180822?text=${mensagemFinal}`;
+                    }, 2000);
+                }
+            }, 800);
+        }
+    </script>
+
+</body>
+</html>
